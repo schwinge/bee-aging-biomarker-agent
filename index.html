@@ -1,0 +1,886 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BEE: Biomarker Evidence Explorer</title>
+
+  <style>
+    :root {
+      --bg: #fff6c7;
+      --panel: #fffdf3;
+      --black: #171717;
+      --yellow: #ffe66d;
+      --pink: #ffd4e8;
+      --green: #c9f7cf;
+      --blue: #c9e6ff;
+      --purple: #edc9ff;
+      --shadow: 6px 6px 0 var(--black);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--black);
+      font-family: "Courier New", monospace;
+    }
+
+    .app {
+      max-width: 1180px;
+      margin: 18px auto;
+      border: 3px solid var(--black);
+      background: #fff9d8;
+      box-shadow: 8px 8px 0 var(--black);
+    }
+
+    .window-bar {
+      background: var(--black);
+      color: var(--yellow);
+      padding: 12px 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 900;
+      letter-spacing: 1px;
+    }
+
+    .window-icons {
+      font-size: 22px;
+      letter-spacing: 10px;
+    }
+
+    .content {
+      padding: 30px 36px 22px 36px;
+    }
+
+    .hero {
+      display: flex;
+      align-items: center;
+      gap: 22px;
+      margin-bottom: 18px;
+    }
+
+    .bee-logo img {
+      width: 96px;
+      height: 96px;
+      object-fit: contain;
+      image-rendering: pixelated;
+      filter: drop-shadow(4px 4px 0 #999);
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 38px;
+      line-height: 1.1;
+    }
+
+    .subtitle {
+      margin-top: 10px;
+      font-weight: 900;
+      font-size: 15px;
+    }
+
+    .dash-line {
+      border-top: 3px dashed var(--black);
+      margin: 22px 0;
+    }
+
+    .mission {
+      border: 2px solid var(--black);
+      border-radius: 12px;
+      background: var(--panel);
+      padding: 18px 22px;
+      margin-bottom: 22px;
+      line-height: 1.55;
+    }
+
+    .mission-title {
+      color: #ff4f8b;
+      font-weight: 900;
+      font-size: 18px;
+      margin-bottom: 6px;
+    }
+
+    .run-panel {
+      border: 3px solid var(--black);
+      border-radius: 14px;
+      background: var(--panel);
+      padding: 22px;
+      box-shadow: var(--shadow);
+      margin-bottom: 26px;
+    }
+
+    .run-title {
+      font-size: 22px;
+      font-weight: 900;
+      margin-bottom: 22px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1.4fr 1.1fr 1fr;
+      gap: 22px;
+      align-items: end;
+    }
+
+    label {
+      display: block;
+      font-weight: 900;
+      margin-bottom: 8px;
+      font-size: 14px;
+    }
+
+    input,
+    select {
+      width: 100%;
+      padding: 13px 12px;
+      border: 2px solid #777;
+      background: white;
+      font-family: "Courier New", monospace;
+      font-size: 15px;
+      outline: none;
+    }
+
+    input:focus,
+    select:focus {
+      border: 3px solid var(--black);
+    }
+
+    .max-wrapper {
+      display: grid;
+      grid-template-columns: 1fr 90px;
+      gap: 8px;
+    }
+
+    .button-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 18px;
+      margin-top: 30px;
+      align-items: center;
+    }
+
+    button {
+      border: 2px solid var(--black);
+      padding: 14px 22px;
+      font-family: "Courier New", monospace;
+      font-weight: 900;
+      font-size: 14px;
+      cursor: pointer;
+      box-shadow: 4px 4px 0 var(--black);
+      transition: 0.08s;
+    }
+
+    button:hover {
+      transform: translate(2px, 2px);
+      box-shadow: 2px 2px 0 var(--black);
+    }
+
+    .btn-run {
+      background: var(--yellow);
+    }
+
+    .btn-pubmed {
+      background: var(--blue);
+    }
+
+    .btn-md {
+      background: var(--green);
+    }
+
+    .btn-csv {
+      background: var(--purple);
+    }
+
+    #status {
+      margin-top: 22px;
+      font-size: 14px;
+      font-weight: 900;
+    }
+
+    .ready-dot {
+      color: #31b45b;
+      font-size: 18px;
+      margin-right: 8px;
+    }
+
+    .success {
+      border: 2px solid var(--black);
+      background: #d8ffd8;
+      padding: 10px 12px;
+    }
+
+    .error {
+      border: 2px solid var(--black);
+      background: #ffd6d6;
+      padding: 10px 12px;
+    }
+
+    .concept-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+      margin: 30px 0;
+    }
+
+    .concept-box {
+      border: 3px solid var(--black);
+      box-shadow: 7px 7px 0 var(--black);
+      padding: 22px 18px;
+      text-align: center;
+      font-weight: 900;
+      font-size: 19px;
+      line-height: 1.45;
+    }
+
+    .concept-box.yellow {
+      background: var(--yellow);
+    }
+
+    .concept-box.green {
+      background: var(--green);
+    }
+
+    .concept-box.blue {
+      background: var(--blue);
+    }
+
+    .concept-box .small {
+      display: block;
+      font-size: 18px;
+      margin-top: 4px;
+    }
+
+    .report-panel {
+      border: 3px solid var(--black);
+      border-radius: 14px;
+      background: var(--panel);
+      padding: 22px;
+      box-shadow: var(--shadow);
+      margin-top: 22px;
+    }
+
+    .report-title {
+      font-size: 26px;
+      font-weight: 900;
+      margin-bottom: 14px;
+    }
+
+    #reportSummary {
+      margin: 12px 0 16px 0;
+      font-size: 14px;
+      line-height: 1.45;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: white;
+      font-size: 14px;
+    }
+
+    th,
+    td {
+      border: 2px solid var(--black);
+      padding: 10px;
+      vertical-align: top;
+    }
+
+    th {
+      background: var(--yellow);
+      font-weight: 900;
+      text-align: center;
+    }
+
+    .empty-report {
+      text-align: center;
+      padding: 34px;
+      line-height: 1.7;
+    }
+
+    .tag {
+      display: inline-block;
+      background: #d9ffd9;
+      border: 2px solid var(--black);
+      padding: 4px 7px;
+      margin: 2px;
+      font-size: 12px;
+      font-weight: 900;
+    }
+
+    a {
+      color: var(--black);
+      font-weight: 900;
+    }
+
+    @media (max-width: 980px) {
+      .form-grid,
+      .concept-strip {
+        grid-template-columns: 1fr;
+      }
+
+      .hero {
+        align-items: flex-start;
+      }
+
+      h1 {
+        font-size: 30px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <main class="app">
+    <div class="window-bar">
+      <div>BEE — BIOMARKER EVIDENCE EXPLORER</div>
+      <div class="window-icons">− □ ×</div>
+    </div>
+
+    <div class="content">
+      <section class="hero">
+        <div class="bee-logo">
+          <img src="./logo-bee.png" alt="BEE pixel logo" />
+        </div>
+
+        <div>
+          <h1>BEE: Biomarker Evidence Explorer</h1>
+          <div class="subtitle">
+            AI-powered Evidence Retrieval and Pathway-Aware Literature Synthesis for Aging Biomarkers
+          </div>
+        </div>
+      </section>
+
+      <div class="dash-line"></div>
+
+      <section class="mission">
+        <div class="mission-title">🎯 Mission:</div>
+        <div>
+          Given a molecule, gene, protein, drug, or biomarker,
+          <b>what aging-related evidence exists — and what pathways does it point to —
+          without reading every paper one by one?</b>
+        </div>
+      </section>
+
+      <section class="run-panel">
+        <div class="run-title">🔍 Run BEE in Browser</div>
+
+        <div class="form-grid">
+          <div>
+            <label for="moleculeInput">Molecule / Biomarker</label>
+            <input id="moleculeInput" value="GDF15" />
+          </div>
+
+          <div>
+            <label for="maxPreset">Max papers</label>
+            <div class="max-wrapper">
+              <select id="maxPreset" onchange="syncMaxPapers()">
+                <option value="custom" selected>Custom</option>
+                <option value="3">3</option>
+                <option value="5">5</option>
+                <option value="10">10</option>
+              </select>
+              <input id="maxCustom" type="number" min="1" max="20" value="5" />
+            </div>
+          </div>
+
+          <div>
+            <label for="sortBy">Sort by</label>
+            <select id="sortBy">
+              <option value="relevance" selected>Relevance</option>
+              <option value="year">Year</option>
+              <option value="pathway">Pathway</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="button-row">
+          <button class="btn-run" onclick="runBee()">▶ RUN BEE</button>
+          <button class="btn-pubmed" onclick="openPubMed()">⌕ OPEN PUBMED QUERY ↗</button>
+          <button class="btn-md" onclick="downloadMarkdown()">▤ DOWNLOAD MARKDOWN ⇩</button>
+          <button class="btn-csv" onclick="downloadCSV()">▦ DOWNLOAD CSV</button>
+        </div>
+
+        <div id="status">
+          <span class="ready-dot">●</span>Ready. Enter your molecule and click RUN BEE.
+        </div>
+      </section>
+
+      <section class="concept-strip">
+        <div class="concept-box yellow">
+          AGENTIC WORKFLOW
+          <span class="small">molecule → report</span>
+        </div>
+
+        <div class="concept-box green">
+          EXTERNAL TOOL
+          <span class="small">PubMed API</span>
+        </div>
+
+        <div class="concept-box blue">
+          SECURITY
+          <span class="small">validation + limits</span>
+        </div>
+      </section>
+
+      <section class="report-panel">
+        <div class="report-title">📊 BEE Report</div>
+        <div id="reportSummary">Run BEE to generate your evidence report.</div>
+
+        <div id="reportTable">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Year</th>
+                <th>PMID</th>
+                <th>Aging Score</th>
+                <th>Pathways</th>
+                <th>Title & Summary</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td colspan="6" class="empty-report">
+                  No report yet.<br />
+                  Enter a molecule and click RUN BEE.
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    const DEFAULT_AGING_TERMS = [
+      "aging", "ageing", "longevity", "lifespan", "healthspan",
+      "senescence", "cellular senescence", "frailty", "inflammaging",
+      "biological age", "biological aging", "epigenetic clock",
+      "age-related", "age associated"
+    ];
+
+    const AGING_PATHWAYS = {
+      "Cellular senescence": [
+        "senescence", "senescent", "p16", "cdkn2a", "p21", "cdkn1a", "sasp"
+      ],
+      "Inflammaging / immune aging": [
+        "inflammation", "inflammatory", "cytokine", "immune", "il-6", "tnf",
+        "inflammaging", "macrophage", "t cell", "b cell"
+      ],
+      "Mitochondrial dysfunction": [
+        "mitochondria", "mitochondrial", "oxidative stress", "reactive oxygen species", "ros"
+      ],
+      "Nutrient sensing / mTOR-IGF": [
+        "mtor", "igf", "insulin", "ampk", "rapamycin", "nutrient sensing", "metabolic"
+      ],
+      "Proteostasis / autophagy": [
+        "proteostasis", "autophagy", "lysosome", "ubiquitin", "protein folding", "proteasome"
+      ],
+      "Genomic instability / telomeres": [
+        "dna damage", "genomic instability", "telomere", "telomerase", "dna repair"
+      ],
+      "Epigenetic aging": [
+        "epigenetic", "dna methylation", "methylation clock", "chromatin", "histone"
+      ],
+      "Stem cell exhaustion / regeneration": [
+        "stem cell", "progenitor", "regeneration", "tissue repair"
+      ],
+      "Vascular aging": [
+        "vascular", "endothelial", "arterial", "atherosclerosis",
+        "arterial stiffness", "cardiovascular"
+      ]
+    };
+
+    let currentRows = [];
+    let currentMolecule = "GDF15";
+
+    function syncMaxPapers() {
+      const preset = document.getElementById("maxPreset").value;
+      const custom = document.getElementById("maxCustom");
+
+      if (preset !== "custom") {
+        custom.value = preset;
+      }
+    }
+
+    function getMaxPapers() {
+      const raw = Number(document.getElementById("maxCustom").value);
+
+      if (!Number.isFinite(raw)) {
+        return 5;
+      }
+
+      return Math.min(Math.max(Math.round(raw), 1), 20);
+    }
+
+    function cleanMolecule(value) {
+      const cleaned = value.trim().replace(/[^a-zA-Z0-9_\-\s+]/g, "");
+
+      if (!cleaned) {
+        throw new Error("Please enter a molecule name.");
+      }
+
+      if (cleaned.length > 100) {
+        throw new Error("Molecule name is too long.");
+      }
+
+      return cleaned;
+    }
+
+    function buildQuery(molecule) {
+      const aging = DEFAULT_AGING_TERMS.map(t => `"${t}"`).join(" OR ");
+      return `"${molecule}" AND (${aging})`;
+    }
+
+    function detectPathways(text) {
+      const lower = text.toLowerCase();
+      const tags = [];
+
+      for (const [pathway, keywords] of Object.entries(AGING_PATHWAYS)) {
+        if (keywords.some(k => lower.includes(k.toLowerCase()))) {
+          tags.push(pathway);
+        }
+      }
+
+      return tags.length ? tags : ["General aging biology"];
+    }
+
+    function agingScore(text) {
+      const lower = text.toLowerCase();
+      let score = 0;
+
+      for (const term of DEFAULT_AGING_TERMS) {
+        if (lower.includes(term.toLowerCase())) {
+          score += 2;
+        }
+      }
+
+      for (const keywords of Object.values(AGING_PATHWAYS)) {
+        for (const k of keywords) {
+          if (lower.includes(k.toLowerCase())) {
+            score += 1;
+          }
+        }
+      }
+
+      return score;
+    }
+
+    function abstractPreview(text, maxChars = 430) {
+      if (!text) {
+        return "No abstract available.";
+      }
+
+      const clean = text.replace(/\s+/g, " ").trim();
+
+      return clean.length <= maxChars
+        ? clean
+        : clean.slice(0, maxChars).replace(/\s+\S*$/, "") + "...";
+    }
+
+    async function runBee() {
+      const status = document.getElementById("status");
+      const tableDiv = document.getElementById("reportTable");
+      const summaryDiv = document.getElementById("reportSummary");
+
+      tableDiv.innerHTML = "";
+      summaryDiv.innerHTML = "";
+      status.className = "";
+      status.innerHTML = "🐝 BEE is searching PubMed...";
+
+      try {
+        const molecule = cleanMolecule(document.getElementById("moleculeInput").value);
+        currentMolecule = molecule;
+
+        const maxPapers = getMaxPapers();
+        const sortBy = document.getElementById("sortBy").value;
+        const query = buildQuery(molecule);
+
+        const searchUrl =
+          "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi"
+          + "?db=pubmed"
+          + "&retmode=json"
+          + "&retmax=" + encodeURIComponent(maxPapers)
+          + "&sort=" + encodeURIComponent(sortBy === "year" ? "pub_date" : "relevance")
+          + "&term=" + encodeURIComponent(query);
+
+        const searchResp = await fetch(searchUrl);
+
+        if (!searchResp.ok) {
+          throw new Error("PubMed search failed.");
+        }
+
+        const searchData = await searchResp.json();
+        const pmids = searchData.esearchresult.idlist;
+
+        if (!pmids || pmids.length === 0) {
+          status.innerHTML = "No papers found.";
+          renderEmptyReport("No papers found for this query.");
+          return;
+        }
+
+        status.innerHTML = "🐝 BEE found PMIDs. Fetching paper details...";
+
+        const fetchUrl =
+          "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi"
+          + "?db=pubmed"
+          + "&retmode=xml"
+          + "&id=" + encodeURIComponent(pmids.join(","));
+
+        const fetchResp = await fetch(fetchUrl);
+
+        if (!fetchResp.ok) {
+          throw new Error("PubMed fetch failed.");
+        }
+
+        const xmlText = await fetchResp.text();
+        const xml = new DOMParser().parseFromString(xmlText, "text/xml");
+        const articles = Array.from(xml.querySelectorAll("PubmedArticle"));
+
+        let rows = articles.map((article) => {
+          const pmid = article.querySelector("PMID")?.textContent || "";
+          const title = article.querySelector("ArticleTitle")?.textContent || "No title";
+          const journal = article.querySelector("Journal > Title")?.textContent || "Unknown journal";
+
+          const year =
+            article.querySelector("PubDate > Year")?.textContent ||
+            article.querySelector("PubDate > MedlineDate")?.textContent?.slice(0, 4) ||
+            "Unknown";
+
+          const abstractParts = Array.from(article.querySelectorAll("AbstractText"))
+            .map(x => x.textContent.trim())
+            .filter(Boolean);
+
+          const abstract = abstractParts.join(" ");
+          const combined = `${title} ${abstract}`;
+          const pathways = detectPathways(combined);
+          const score = agingScore(combined);
+
+          return {
+            title,
+            year,
+            journal,
+            pmid,
+            pubmed_url: `https://pubmed.ncbi.nlm.nih.gov/${pmid}/`,
+            aging_relevance_score: score,
+            aging_pathways: pathways,
+            summary: abstractPreview(abstract)
+          };
+        });
+
+        if (sortBy === "year") {
+          rows.sort((a, b) => String(b.year).localeCompare(String(a.year)));
+        } else if (sortBy === "pathway") {
+          rows.sort((a, b) =>
+            a.aging_pathways.join("; ").localeCompare(b.aging_pathways.join("; "))
+          );
+        } else {
+          rows.sort((a, b) => b.aging_relevance_score - a.aging_relevance_score);
+        }
+
+        currentRows = rows;
+        renderReport(rows, molecule, sortBy);
+
+        status.className = "success";
+        status.innerHTML = "✅ Done. Report generated on this page.";
+
+      } catch (err) {
+        status.className = "error";
+        status.innerHTML =
+          "Error: " + escapeHTML(err.message) +
+          "<br><br>If browser retrieval fails, use the Python CLI version.";
+      }
+    }
+
+    function renderEmptyReport(message) {
+      document.getElementById("reportTable").innerHTML = `
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Year</th>
+              <th>PMID</th>
+              <th>Aging Score</th>
+              <th>Pathways</th>
+              <th>Title & Summary</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td colspan="6" class="empty-report">${escapeHTML(message)}</td>
+            </tr>
+          </tbody>
+        </table>
+      `;
+    }
+
+    function renderReport(rows, molecule, sortBy) {
+      const summaryDiv = document.getElementById("reportSummary");
+      const tableDiv = document.getElementById("reportTable");
+
+      summaryDiv.innerHTML = `
+        <b>Input molecule:</b> ${escapeHTML(molecule)}<br>
+        <b>Papers retrieved:</b> ${rows.length}<br>
+        <b>Sort mode:</b> ${escapeHTML(sortBy)}
+      `;
+
+      let html = `
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Year</th>
+              <th>PMID</th>
+              <th>Aging Score</th>
+              <th>Pathways</th>
+              <th>Title & Summary</th>
+            </tr>
+          </thead>
+          <tbody>
+      `;
+
+      rows.forEach((r, i) => {
+        html += `
+          <tr>
+            <td>${i + 1}</td>
+            <td>${escapeHTML(r.year)}</td>
+            <td><a href="${r.pubmed_url}" target="_blank">${escapeHTML(r.pmid)}</a></td>
+            <td>${r.aging_relevance_score}</td>
+            <td>${r.aging_pathways.map(t => `<span class="tag">${escapeHTML(t)}</span>`).join(" ")}</td>
+            <td>
+              <b>${escapeHTML(r.title)}</b><br>
+              <span>${escapeHTML(r.journal)}</span><br><br>
+              ${escapeHTML(r.summary)}
+            </td>
+          </tr>
+        `;
+      });
+
+      html += `</tbody></table>`;
+      tableDiv.innerHTML = html;
+    }
+
+    function escapeHTML(str) {
+      return String(str)
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#039;");
+    }
+
+    function openPubMed() {
+      try {
+        const molecule = cleanMolecule(document.getElementById("moleculeInput").value || "GDF15");
+        const query = buildQuery(molecule);
+        const url = "https://pubmed.ncbi.nlm.nih.gov/?term=" + encodeURIComponent(query);
+        window.open(url, "_blank");
+      } catch (err) {
+        alert(err.message);
+      }
+    }
+
+    function buildMarkdown() {
+      if (!currentRows.length) {
+        return "";
+      }
+
+      let md = `# BEE Aging Biomarker Evidence Report: ${currentMolecule}\n\n`;
+      md += `**BEE (Biomarker Evidence Explorer)** retrieves aging-related PubMed evidence and organizes it by biological pathway.\n\n`;
+      md += `| Rank | Year | PMID | Aging score | Pathway tags | Title |\n`;
+      md += `|---:|---|---|---:|---|---|\n`;
+
+      currentRows.forEach((r, i) => {
+        md += `| ${i + 1} | ${r.year} | ${r.pmid} | ${r.aging_relevance_score} | ${r.aging_pathways.join("; ")} | ${r.title.replaceAll("|", "\\|")} |\n`;
+      });
+
+      md += `\n## Paper Details\n\n`;
+
+      currentRows.forEach((r, i) => {
+        md += `### ${i + 1}. ${r.title}\n`;
+        md += `- **Year:** ${r.year}\n`;
+        md += `- **Journal:** ${r.journal}\n`;
+        md += `- **PMID:** ${r.pmid}\n`;
+        md += `- **PubMed URL:** ${r.pubmed_url}\n`;
+        md += `- **Aging relevance score:** ${r.aging_relevance_score}\n`;
+        md += `- **Aging pathway tags:** ${r.aging_pathways.join(", ")}\n`;
+        md += `- **Evidence summary:** ${r.summary}\n\n`;
+      });
+
+      return md;
+    }
+
+    function buildCSV() {
+      if (!currentRows.length) {
+        return "";
+      }
+
+      const headers = [
+        "title", "year", "journal", "pmid", "pubmed_url",
+        "aging_relevance_score", "aging_pathways", "summary"
+      ];
+
+      const csvRows = [headers.join(",")];
+
+      currentRows.forEach(r => {
+        const row = [
+          r.title,
+          r.year,
+          r.journal,
+          r.pmid,
+          r.pubmed_url,
+          r.aging_relevance_score,
+          r.aging_pathways.join("; "),
+          r.summary
+        ].map(csvEscape);
+
+        csvRows.push(row.join(","));
+      });
+
+      return csvRows.join("\n");
+    }
+
+    function csvEscape(value) {
+      const str = String(value ?? "");
+      return `"${str.replaceAll('"', '""')}"`;
+    }
+
+    function downloadFile(filename, content, mimeType) {
+      if (!content) {
+        alert("Run BEE first to generate a report.");
+        return;
+      }
+
+      const blob = new Blob([content], { type: mimeType });
+      const url = URL.createObjectURL(blob);
+
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      a.click();
+
+      URL.revokeObjectURL(url);
+    }
+
+    function safeFileName(name) {
+      return name.replace(/[^a-zA-Z0-9_\-]+/g, "_");
+    }
+
+    function downloadMarkdown() {
+      const safe = safeFileName(currentMolecule);
+      downloadFile(`${safe}_bee_report.md`, buildMarkdown(), "text/markdown");
+    }
+
+    function downloadCSV() {
+      const safe = safeFileName(currentMolecule);
+      downloadFile(`${safe}_bee_report.csv`, buildCSV(), "text/csv");
+    }
+  </script>
+</body>
+</html>
