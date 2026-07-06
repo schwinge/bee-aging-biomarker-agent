@@ -1,6 +1,6 @@
 <div align="center">
 
-# 🐝 BEE: Biomarker Evidence Explorer
+# <img width="45" height="35" alt="logo-bee" src="https://github.com/user-attachments/assets/d9f028fa-ad76-404b-a8bd-974f5faa7f09" />  BEE: Biomarker Evidence Explorer     <img width="45" height="35" alt="logo-bee" src="https://github.com/user-attachments/assets/d9f028fa-ad76-404b-a8bd-974f5faa7f09" /> 
 
 ### AI-powered evidence retrieval and pathway-aware literature synthesis for aging biomarkers
 
@@ -12,6 +12,8 @@
 **From a molecule name to aging-focused PubMed evidence, pathway tags, and reproducible reports.**
 
 </div>
+
+<img width="1041" height="633" alt="site" src="https://github.com/user-attachments/assets/8c10d16d-61cb-4f9a-88db-eceb0c2cb6e6" />
 
 ---
 ## Main Section
